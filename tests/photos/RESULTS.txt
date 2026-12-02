@@ -1,0 +1,64 @@
+Photos: 103, analysed one at a time
+  soil            16
+  flower-healthy  26
+  flower-damaged  14
+  other           47
+
+OLD APP (soil rules only)
+  photo type        healthy  verge  degraded  rejected
+  soil-healthy      4        2      1         1
+  soil-degraded     0        3      4         1
+  flower-healthy    5        8      7         6
+  flower-damaged    2        3      7         2
+  other             12       11     16        8
+
+NEW MODEL (cross-validated: every photo judged by a model that never saw it)
+  actual \ guessed  soil            flower-healthy  flower-damaged  other           right
+  soil              14              1               0               1               88%
+  flower-healthy    0               22              4               0               85%
+  flower-damaged    0               4               9               1               64%
+  other             5               0               3               39              83%
+  Overall: 84/103 = 82%
+  Recognised as a flower: 39/40 = 98%
+  Damage correct, once recognised: 31/39 = 79%
+
+WITH THE APP'S "ASK FOR A BETTER PHOTO" RULE (needs 50% sure)
+  Answers given: 90/103 = 87% (the rest ask for a better photo)
+  Answers that were right: 77/90 = 86%
+  soil            11/12 right, 4 asked to retake
+  flower-healthy  22/25 right, 1 asked to retake
+  flower-damaged  7/10 right, 4 asked to retake
+  other           37/43 right, 4 asked to retake
+
+HOW SURE IT MUST BE BEFORE ANSWERING
+  35% sure: answers 99% of photos, right on 81%
+  40% sure: answers 98% of photos, right on 81%
+  45% sure: answers 96% of photos, right on 83%
+  50% sure: answers 87% of photos, right on 86%
+  55% sure: answers 79% of photos, right on 86%
+  60% sure: answers 63% of photos, right on 92%
+
+SOIL CONDITION (soil photos the model recognised, judged by the soil rules)
+  soil-healthy    {"healthy":4,"verge":1,"degraded":1,"rejected":0,"not seen as soil":2}
+  soil-degraded   {"healthy":0,"verge":3,"degraded":4,"rejected":1,"not seen as soil":0}
+
+WRONG GUESSES
+  soil-healthy/plowed-field-soil-59358463.jpg                 guessed other (56% sure)
+  soil-healthy/garden-soil-dark-188894168.jpg                 guessed flower-healthy (45% sure)
+  flower-healthy/orchid-flower-148989450.jpg                  guessed flower-damaged (46% sure)
+  flower-healthy/orchid-flower-131919767.jpg                  guessed flower-damaged (56% sure)
+  flower-healthy/rose-flower-close-84450852.jpg               guessed flower-damaged (68% sure)
+  other/green-leaf-76495991.jpg                               guessed flower-damaged (78% sure)
+  flower-healthy/hibiscus-flower-149706226.jpg                guessed flower-damaged (55% sure)
+  flower-damaged/wilted-flower-133698685.jpg                  guessed other (52% sure)
+  flower-damaged/dead-flower-dried-3753945.jpg                guessed flower-healthy (41% sure)
+  other/green-leaf-170729761.jpg                              guessed flower-damaged (58% sure)
+  other/wooden-table-87827457.jpg                             guessed soil (60% sure)
+  flower-damaged/dried-hydrangea-2151850.jpg                  guessed flower-healthy (56% sure)
+  other/pizza-food-144865190.jpg                              guessed soil (47% sure)
+  other/green-leaf-166598.jpg                                 guessed flower-damaged (55% sure)
+  flower-damaged/wilted-daffodil-81787563.jpg                 guessed flower-healthy (80% sure)
+  other/lawn-grass-176720950.jpg                              guessed soil (68% sure)
+  other/brick-wall-2208354.jpg                                guessed soil (42% sure)
+  flower-damaged/wilted-daffodil-71264001.jpg                 guessed flower-healthy (45% sure)
+  other/green-leaf-113350303.jpg                              guessed soil (68% sure)

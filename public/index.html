@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Only this app's own files and its own /api can be reached. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'" />
+    <title>SOIL-PASSPORT</title>
+    <meta name="description" content="Soil and flower health analyzer for your phone. Works online and offline." />
+    <meta name="theme-color" content="#140d08" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Soil Passport" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="dossier.css" />
+    <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+    <!-- crt effect overlay -->
+    <div class="crt-overlay"></div>
+    <div class="scanlines"></div>
+    <div class="screen-flicker"></div>
+
+    <!-- main container -->
+    <div class="passport-container">
+        <!-- header -->
+        <header class="passport-header">
+            <div class="header-left">
+                <span class="brand-icon" aria-hidden="true">⬢</span>
+                <span class="model-name">SOIL-PASSPORT</span>
+            </div>
+            <div class="header-right">
+                <span class="ai-mode-badge" id="ai-mode-badge">OFFLINE</span>
+                <span class="status-indicator" id="admin-dot" role="button" tabindex="0" aria-label="Admin menu"></span>
+            </div>
+        </header>
+
+        <!-- navigation tabs -->
+        <nav class="passport-nav">
+            <button type="button" class="nav-tab" data-tab="stat">STAT</button>
+            <button type="button" class="nav-tab active" data-tab="scanner">
+                SCANNER
+            </button>
+            <button type="button" class="nav-tab" data-tab="data">DATA</button>
+            <button type="button" class="nav-tab" data-tab="settings">SETTINGS</button>
+        </nav>
+
+        <!-- main content area -->
+        <main class="passport-content">
+            <!-- scanner section -->
+            <section id="scanner-section" class="content-section active">
+                <!-- camera viewfinder -->
+                <div class="viewfinder-container">
+                    <div class="viewfinder-frame" id="viewfinder">
+                        <div class="corner-bracket top-left"></div>
+                        <div class="corner-bracket top-right"></div>
+                        <div class="corner-bracket bottom-left"></div>
+                        <div class="corner-bracket bottom-right"></div>
+
+                        <video id="camera-feed" autoplay playsinline muted></video>
+                                                <img id="captured-image" class="captured-preview" alt="Captured soil sample" hidden />
+                    </div>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="camera-controls" id="camera-controls" hidden>
+                    <div class="control-row">
+                        <label class="control-label" for="zoom-slider">ZOOM:</label>
+                        <input type="range" id="zoom-slider" class="zoom-slider" min="1" max="3" step="0.1" value="1">
+                        <span id="zoom-value" class="control-value">1.0x</span>
+                    </div>
+                    <div class="control-row">
+                        <label class="control-label" for="resolution-select">RESOLUTION:</label>
+                        <select id="resolution-select" class="terminal-select">
+                            <option value="1920x1080">HIGH (1920x1080)</option>
+                            <option value="1280x720" selected>MEDIUM (1280x720)</option>
+                            <option value="640x480">LOW (640x480)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- control panel -->
+                <div class="control-panel">
+                    <button type="button" id="btn-scan" class="passport-btn">
+                        <span class="btn-icon">◉</span> SCAN
+                    </button>
+                    <button type="button" id="btn-analyze" class="passport-btn" disabled>
+                        <span class="btn-icon">⟳</span> ANALYZE
+                    </button>
+                    <button type="button" id="btn-clear" class="passport-btn">
+                        <span class="btn-icon">✕</span> CLEAR
+                    </button>
+                </div>
+
+                <!-- upload panel -->
+                <div class="upload-panel">
+                    <button type="button" id="btn-upload" class="passport-btn">
+                        <span class="btn-icon">↑</span> UPLOAD IMAGE
+                    </button>
+                    <input type="file" id="file-upload" accept="image/*" hidden>
+                </div>
+
+                <!-- analysis terminal -->
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <span class="terminal-title">◈ ANALYSIS TERMINAL</span>
+                        <span class="terminal-status" id="terminal-status">READY</span>
+                    </div>
+                    <div class="terminal-output" id="terminal-output" role="log">
+                        <p class="system-message">&gt; SOIL-PASSPORT SOIL ANALYSIS SYSTEM</p>
+                        <p class="system-message">&gt; AI MODULE LOADED</p>
+                        <p class="system-message">&gt; AWAITING SCAN: SOIL OR FLOWER...</p>
+                                            </div>
+                </div>
+            </section>
+
+            <!-- stats section -->
+            <section id="stat-section" class="content-section">
+                <div class="stat-display">
+                    <div class="stat-header">
+                        <p class="system-message">&gt; SYSTEM STATISTICS MODULE</p>
+                        <p class="system-message stat-divider">================================</p>
+                    </div>
+
+                    <div class="stat-group">
+                        <p class="stat-title">&gt; SYSTEM INFORMATION</p>
+                        <div class="stat-item">
+                            <span class="stat-key">OS VERSION:</span>
+                            <span class="stat-value">SOIL-PASSPORT SYSTEMS</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">SYSTEM UPTIME:</span>
+                            <span class="stat-value" id="system-uptime">00:00:00</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">MEMORY STATUS:</span>
+                            <span class="stat-value" id="memory-status">NOMINAL</span>
+                        </div>
+                    </div>
+
+                    <p class="system-message stat-divider">- - - - - - - - - - - - - - - -</p>
+
+                    <div class="stat-group">
+                        <p class="stat-title">&gt; CAMERA MODULE</p>
+                        <div class="stat-item">
+                            <span class="stat-key">STATUS:</span>
+                            <span class="stat-value" id="camera-status">INITIALIZING</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">RESOLUTION:</span>
+                            <span class="stat-value" id="camera-resolution">N/A</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">SENSOR MODE:</span>
+                            <span class="stat-value">PRIMARY OPTICS</span>
+                        </div>
+                    </div>
+
+                    <p class="system-message stat-divider">- - - - - - - - - - - - - - - -</p>
+
+                    <div class="stat-group">
+                        <p class="stat-title">&gt; PERFORMANCE METRICS</p>
+                        <div class="stat-item">
+                            <span class="stat-key">TOTAL SCANS:</span>
+                            <span class="stat-value" id="scan-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">ANALYSES COMPLETED:</span>
+                            <span class="stat-value" id="analysis-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">SUCCESS RATE:</span>
+                            <span class="stat-value" id="success-rate">0%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">ERRORS:</span>
+                            <span class="stat-value" id="error-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-key">AVG ANALYSIS TIME:</span>
+                            <span class="stat-value" id="avg-analysis-time">N/A</span>
+                        </div>
+                    </div>
+
+                    <p class="system-message stat-divider">- - - - - - - - - - - - - - - -</p>
+
+                    <div class="stat-group">
+                        <p class="stat-title">&gt; ACTIVITY LOG</p>
+                        <div class="stat-item">
+                            <span class="stat-key">LAST ACTIVITY:</span>
+                            <span class="stat-value" id="last-activity">SYSTEM INITIALIZED</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- data section -->
+            <section id="data-section" class="content-section">
+                <div class="data-display">
+                    <div class="data-header">
+                        <p class="system-message">&gt; SCAN HISTORY DATABASE</p>
+                        <p class="system-message">&gt; RECORDS: <span id="history-count">0</span></p>
+                        <p class="system-message stat-divider">================================</p>
+                    </div>
+
+                    <!-- Search and Filter Controls -->
+                    <div class="history-controls">
+                        <div class="search-box">
+                            <input type="text" id="history-search" class="terminal-input" placeholder="SEARCH SCANS..." aria-label="Search scans">
+                        </div>
+                        <div class="filter-group">
+                            <button type="button" class="filter-btn active" data-filter="all">ALL</button>
+                            <button type="button" class="filter-btn" data-filter="success">SUCCESS</button>
+                            <button type="button" class="filter-btn" data-filter="error">ERROR</button>
+                        </div>
+                    </div>
+
+                    <div class="history-container" id="history-container">
+                        <div class="history-empty" id="history-empty">
+                            <p class="system-message">&gt; NO SCAN RECORDS FOUND</p>
+                            <p class="system-message">&gt; PERFORM A SCAN TO BEGIN LOGGING</p>
+                        </div>
+                    </div>
+
+                    <div class="data-controls">
+                        <button type="button" id="btn-clear-history" class="passport-btn">
+                            <span class="btn-icon">⌫</span> CLEAR HISTORY
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- settings section -->
+            <section id="settings-section" class="content-section">
+                <div class="settings-display">
+                    <div class="settings-header">
+                        <p class="system-message">&gt; SYSTEM CONFIGURATION</p>
+                        <p class="system-message stat-divider">================================</p>
+                    </div>
+
+                    <div class="settings-content">
+                        <!-- AI Mode Configuration -->
+                        <div class="settings-group">
+                            <p class="stat-title">&gt; AI MODE CONFIGURATION</p>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="ai-mode" value="offline" id="radio-offline" checked>
+                                    <span class="radio-label">OFFLINE MODE</span>
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="ai-mode" value="online" id="radio-online">
+                                    <span class="radio-label">ONLINE MODE</span>
+                                </label>
+                            </div>
+                            <p class="settings-note">OFFLINE: PHOTO STAYS ON THIS PHONE. ONLINE: PHOTO GOES TO THE AI SERVER, AND THE PHONE TAKES OVER IF IT CANNOT BE REACHED.</p>
+                        </div>
+
+                        <p class="system-message stat-divider">- - - - - - - - - - - - - - - -</p>
+
+                        <!-- Preferences -->
+                        <div class="settings-group">
+                            <p class="stat-title">&gt; PREFERENCES</p>
+                            <div class="stat-item">
+                                <span class="stat-key">AUTO-SAVE HISTORY:</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggle-autosave" checked aria-label="Auto-save history">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <p class="system-message stat-divider">- - - - - - - - - - - - - - - -</p>
+
+                        <!-- actions -->
+                        <div class="settings-group">
+                            <p class="stat-title">&gt; SYSTEM ACTIONS</p>
+                            <div class="settings-actions">
+                                <button type="button" id="btn-save-settings" class="passport-btn">
+                                    <span class="btn-icon">✓</span> SAVE SETTINGS
+                                </button>
+                                <button type="button" id="btn-reset-settings" class="passport-btn">
+                                    <span class="btn-icon">⟲</span> RESET TO DEFAULT
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- about -->
+                        <div class="settings-group">
+                            <p class="system-message stat-divider">================================</p>
+                            <p class="system-message">SOIL-PASSPORT</p>
+                            <p class="system-message">SOIL AND FLOWER ANALYZER · BIOBUZZ SEASON</p>
+                            <p class="system-message">SOIL-PASSPORT SYSTEMS © 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- footer status bar -->
+        <footer class="passport-footer" id="footer">
+            <div class="footer-info">
+                <span id="current-date"></span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- soil record modal -->
+    <div id="dossier-modal" class="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-heading" hidden>
+        <div class="dossier-container">
+            <div class="dossier-header">
+                <div class="header-title" id="dossier-heading">&gt;&gt; SOIL RECORD</div>
+                <div class="header-id">REF: <span id="dossier-ref"></span></div>
+            </div>
+
+            <div class="dossier-body">
+                <div class="section-block">
+                    <div class="section-title" id="dossier-status-label">SOIL STATUS</div>
+                    <div class="section-content" id="dossier-title"></div>
+                </div>
+                <div class="dossier-left">
+                    <div class="dossier-image-frame">
+                        <img id="dossier-img" alt="Soil sample photo">
+                    </div>
+                    <div class="dossier-glance-stats">
+                        <div class="stat-row">
+                            <span class="stat-label" id="dossier-fact-0">COLOUR</span>
+                            <span class="stat-val" id="dossier-colour"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label" id="dossier-fact-1">PLANT COVER</span>
+                            <span class="stat-val" id="dossier-plants"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label" id="dossier-fact-2">SURFACE</span>
+                            <span class="stat-val" id="dossier-surface"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">TEMPERATURE</span>
+                            <span class="stat-val" id="dossier-temperature"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">MOISTURE</span>
+                            <span class="stat-val" id="dossier-moisture"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dossier-right">
+                    <div class="section-block flex-grow">
+                        <div class="section-title">DETAILED ANALYSIS</div>
+                        <div class="section-content scrollable" id="dossier-description"></div>
+                    </div>
+                    <div class="section-block">
+                        <div class="section-title">RECOMMENDATIONS</div>
+                        <div class="section-content warning" id="dossier-recommendation"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dossier-footer">
+                <button id="btn-save-dossier" class="passport-btn primary" type="button">SAVE TO ARCHIVE</button>
+                <button id="btn-close-dossier" class="passport-btn" type="button">
+                    <span class="btn-icon">✕</span> DISCARD
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- admin menu: press O and P together -->
+    <div id="admin-modal" class="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="admin-heading" hidden>
+        <div class="dossier-container">
+            <div class="dossier-header">
+                <div class="header-title" id="admin-heading">&gt;&gt; ADMIN</div>
+                <div class="header-id">O + P</div>
+            </div>
+            <div class="dossier-body">
+                <div class="section-block">
+                    <div class="section-title">FIELD READINGS</div>
+                    <div class="camera-controls readings-panel">
+                        <div class="control-row">
+                            <label class="control-label" for="reading-temperature">SOIL TEMP (°C):</label>
+                            <input type="text" id="reading-temperature" class="terminal-input" inputmode="decimal" autocomplete="off" placeholder="NOT MEASURED">
+                        </div>
+                        <div class="control-row">
+                            <label class="control-label" for="reading-moisture">MOISTURE (%):</label>
+                            <input type="text" id="reading-moisture" class="terminal-input" inputmode="decimal" autocomplete="off" placeholder="NOT MEASURED">
+                        </div>
+                    </div>
+                    <p class="settings-note" id="admin-status"></p>
+                    <p class="settings-note">USED IN EVERY ANALYSIS UNTIL CHANGED. READINGS OUTSIDE A GOOD RANGE LOWER THE SOIL SCORE.</p>
+                </div>
+            </div>
+            <div class="dossier-footer">
+                <button type="button" id="btn-admin-save" class="passport-btn primary">SAVE</button>
+                <button type="button" id="btn-admin-clear" class="passport-btn">CLEAR</button>
+                <button type="button" id="btn-admin-close" class="passport-btn"><span class="btn-icon">✕</span> CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- boot screen -->
+    <div class="boot-screen" id="boot-screen">
+        <div class="boot-content">
+            <div class="boot-logo">
+                <pre class="ascii-art" aria-label="SOIL-PASSPORT">███████╗ ██████╗ ██╗██╗           ██████╗  █████╗ ███████╗███████╗██████╗  ██████╗ ██████╗ ████████╗
+██╔════╝██╔═══██╗██║██║           ██╔══██╗██╔══██╗██╔════╝██╔════╝██╔══██╗██╔═══██╗██╔══██╗╚══██╔══╝
+███████╗██║   ██║██║██║     █████╗██████╔╝███████║███████╗███████╗██████╔╝██║   ██║██████╔╝   ██║   
+╚════██║██║   ██║██║██║     ╚════╝██╔═══╝ ██╔══██║╚════██║╚════██║██╔═══╝ ██║   ██║██╔══██╗   ██║   
+███████║╚██████╔╝██║███████╗      ██║     ██║  ██║███████║███████║██║     ╚██████╔╝██║  ██║   ██║   
+╚══════╝ ╚═════╝ ╚═╝╚══════╝      ╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝      ╚═════╝ ╚═╝  ╚═╝   ╚═╝   </pre>
+            </div>
+            <p class="boot-text">SOIL-PASSPORT SYSTEMS</p>
+            <p class="boot-text">
+                SOIL FIELD SYSTEMS · BIOBUZZ SEASON
+            </p>
+            <p class="boot-text">SOIL ANALYSIS MODULE</p>
+            <div class="boot-progress">
+                <div class="boot-progress-bar" id="boot-progress-bar"></div>
+            </div>
+            <p class="boot-status" id="boot-status">INITIALIZING...</p>
+        </div>
+    </div>
+
+    </body>
+
+</html>
